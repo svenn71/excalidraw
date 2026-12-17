@@ -106,6 +106,8 @@ import {
   ExportToExcalidrawPlus,
   exportToExcalidrawPlus,
 } from "./components/ExportToExcalidrawPlus";
+import { EmojiPickerDialog } from "./components/EmojiPickerDialog";
+import { StoredDrawingsDialog } from "./components/StoredDrawingsDialog";
 import { TopErrorBoundary } from "./components/TopErrorBoundary";
 
 import {
@@ -1106,6 +1108,8 @@ const ExcalidrawWrapper = () => {
           <Collab excalidrawAPI={excalidrawAPI} />
         )}
 
+        <StoredDrawingsDialog />
+        <EmojiPickerDialog />
         <ShareDialog
           collabAPI={collabAPI}
           onExportToBackend={async () => {

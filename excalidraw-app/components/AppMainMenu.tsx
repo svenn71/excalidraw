@@ -2,9 +2,11 @@ import {
   loginIcon,
   ExcalLogo,
   eyeIcon,
+  LoadIcon,
+  TextIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { useI18n } from "@excalidraw/excalidraw/i18n";
-import { MainMenu } from "@excalidraw/excalidraw/index";
+import { MainMenu, useExcalidrawAPI } from "@excalidraw/excalidraw/index";
 import React from "react";
 
 import { isDevEnv } from "@excalidraw/common";
@@ -14,7 +16,13 @@ import type { Theme } from "@excalidraw/element/types";
 import { LanguageList } from "../app-language/LanguageList";
 import { isExcalidrawPlusSignedUser } from "../app_constants";
 
+import { useSetAtom } from "../app-jotai";
+
+import { openFileInNewTab } from "../data/storedDrawings";
+
 import { saveDebugState } from "./DebugCanvas";
+import { emojiPickerDialogAtom } from "./EmojiPickerDialog";
+import { storedDrawingsDialogAtom } from "./StoredDrawingsDialog";
 
 export const AppMainMenu: React.FC<{
   onCollabDialogOpen: () => any;
@@ -24,9 +32,44 @@ export const AppMainMenu: React.FC<{
   refresh: () => void;
 }> = React.memo((props) => {
   const { t } = useI18n();
+  const excalidrawAPI = useExcalidrawAPI();
+  const setStoredDrawingsDialog = useSetAtom(storedDrawingsDialogAtom);
+  const setEmojiPickerDialog = useSetAtom(emojiPickerDialogAtom);
   return (
     <MainMenu>
       <MainMenu.DefaultItems.LoadScene />
+      <MainMenu.Item
+        icon={LoadIcon}
+        onSelect={async () => {
+          try {
+            if ((await openFileInNewTab()) === "blocked") {
+              excalidrawAPI?.setToast({
+                message: "The browser blocked the new tab. Allow pop-ups.",
+                closable: true,
+              });
+            }
+          } catch (error: any) {
+            excalidrawAPI?.setToast({
+              message: `Could not open file: ${error?.message ?? error}`,
+              closable: true,
+            });
+          }
+        }}
+      >
+        Open file in new tab…
+      </MainMenu.Item>
+      <MainMenu.Item
+        icon={TextIcon}
+        onSelect={() => setEmojiPickerDialog({ isOpen: true })}
+      >
+        Insert emoji…
+      </MainMenu.Item>
+      <MainMenu.Item
+        icon={LoadIcon}
+        onSelect={() => setStoredDrawingsDialog({ isOpen: true })}
+      >
+        Stored drawings…
+      </MainMenu.Item>
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />

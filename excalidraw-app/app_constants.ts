@@ -47,14 +47,39 @@ export const FIREBASE_STORAGE_PREFIXES = {
 
 export const ROOM_ID_BYTES = 10;
 
+// Per-tab scene storage: sessionStorage is per tab and survives reloads, so
+// each tab gets an id that suffixes its scene keys in localStorage.
+// Note: a duplicated tab (or one opened via window.open) inherits the id.
+export const TAB_ID_STORAGE_KEY = "excalidraw-tab-id";
+export const TAB_ID = (() => {
+  try {
+    // "?tab=<id>" makes a newly opened tab adopt that stored drawing
+    const url = new URL(window.location.href);
+    const requested = url.searchParams.get("tab");
+    if (requested && /^[a-z0-9]{8}$/.test(requested)) {
+      sessionStorage.setItem(TAB_ID_STORAGE_KEY, requested);
+      url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+    let id = sessionStorage.getItem(TAB_ID_STORAGE_KEY);
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+      sessionStorage.setItem(TAB_ID_STORAGE_KEY, id);
+    }
+    return id;
+  } catch {
+    return "default";
+  }
+})();
+
 export const STORAGE_KEYS = {
-  LOCAL_STORAGE_ELEMENTS: "excalidraw",
-  LOCAL_STORAGE_APP_STATE: "excalidraw-state",
-  LOCAL_STORAGE_COLLAB: "excalidraw-collab",
+  LOCAL_STORAGE_ELEMENTS: `excalidraw-${TAB_ID}`,
+  LOCAL_STORAGE_APP_STATE: `excalidraw-state-${TAB_ID}`,
+  LOCAL_STORAGE_COLLAB: `excalidraw-collab-${TAB_ID}`,
   LOCAL_STORAGE_THEME: "excalidraw-theme",
   LOCAL_STORAGE_DEBUG: "excalidraw-debug",
-  VERSION_DATA_STATE: "version-dataState",
-  VERSION_FILES: "version-files",
+  VERSION_DATA_STATE: `version-dataState-${TAB_ID}`,
+  VERSION_FILES: `version-files-${TAB_ID}`,
 
   IDB_LIBRARY: "excalidraw-library",
   IDB_TTD_CHATS: "excalidraw-ttd-chats",

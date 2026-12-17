@@ -1,0 +1,49 @@
+.excalidraw {
+  .EmojiPicker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &__tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+
+      button {
+        border: 1px solid var(--dialog-border-color);
+        background: transparent;
+        color: inherit;
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.6rem;
+        cursor: pointer;
+
+        &.active {
+          background: var(--color-primary-light);
+        }
+      }
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+      gap: 0.25rem;
+      max-height: 22rem;
+      overflow-y: auto;
+
+      button {
+        font-size: 1.6rem;
+        line-height: 1;
+        padding: 0.35rem;
+        border: none;
+        background: transparent;
+        border-radius: 0.5rem;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+          background: var(--color-surface-high);
+        }
+      }
+    }
+  }
+}

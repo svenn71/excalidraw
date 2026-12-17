@@ -2,12 +2,14 @@ import { STORAGE_KEYS } from "../app_constants";
 
 // in-memory state (this tab's current state) versions. Currently just
 // timestamps of the last time the state was saved to browser storage.
-const LOCAL_STATE_VERSIONS = {
+const LOCAL_STATE_VERSIONS: Record<string, number> = {
   [STORAGE_KEYS.VERSION_DATA_STATE]: -1,
   [STORAGE_KEYS.VERSION_FILES]: -1,
 };
 
-type BrowserStateTypes = keyof typeof LOCAL_STATE_VERSIONS;
+type BrowserStateTypes =
+  | typeof STORAGE_KEYS.VERSION_DATA_STATE
+  | typeof STORAGE_KEYS.VERSION_FILES;
 
 export const isBrowserStorageStateNewer = (type: BrowserStateTypes) => {
   const storageTimestamp = JSON.parse(localStorage.getItem(type) || "-1");
@@ -26,9 +28,7 @@ export const updateBrowserStateVersion = (type: BrowserStateTypes) => {
 
 export const resetBrowserStateVersions = () => {
   try {
-    for (const key of Object.keys(
-      LOCAL_STATE_VERSIONS,
-    ) as BrowserStateTypes[]) {
+    for (const key of Object.keys(LOCAL_STATE_VERSIONS)) {
       const timestamp = -1;
       localStorage.setItem(key, JSON.stringify(timestamp));
       LOCAL_STATE_VERSIONS[key] = timestamp;

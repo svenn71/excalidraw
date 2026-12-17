@@ -1,0 +1,27 @@
+.excalidraw {
+  .StoredDrawings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &__hint {
+      margin: 0;
+      opacity: 0.7;
+    }
+
+    &__row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    &__info {
+      flex: 1;
+    }
+
+    &__meta {
+      font-size: 0.85em;
+      opacity: 0.7;
+    }
+  }
+}
